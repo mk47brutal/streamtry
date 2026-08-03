@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>StreamTry Companion</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="titlebar">
+    <div class="titlebar-drag">
+      <span class="brand">STREAMTRY<span class="brand-accent">/</span>COMPANION</span>
+      <span class="brand-sub">runs on this machine only</span>
+    </div>
+  </div>
+
+  <div class="console">
+
+    <aside class="rail">
+      <div class="rail-head">
+        <h2>Destinations</h2>
+        <button id="addDest" class="btn-ghost">+ Add</button>
+      </div>
+      <div id="destList" class="dest-list"></div>
+      <p class="rail-hint">Paste the RTMP URL and stream key shown on each platform's own "Go Live" or "Stream" settings page.</p>
+    </aside>
+
+    <main class="deck">
+
+      <section class="card ingest-card">
+        <div class="card-label">01 — Point OBS here first</div>
+        <div class="ingest-row">
+          <div class="field">
+            <label>Server</label>
+            <div class="copyline">
+              <input id="ingestUrl" readonly />
+              <button class="btn-copy" data-copy="ingestUrl">Copy</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Stream Key</label>
+            <div class="copyline">
+              <input id="ingestKey" readonly type="password" />
+              <button class="btn-copy" data-copy="ingestKey">Copy</button>
+              <button id="revealKey" class="btn-ghost small">Show</button>
+              <button id="regenKey" class="btn-ghost small">New key</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card tally-card">
+        <div class="card-label">02 — Send it out</div>
+        <div class="tally-strip" id="tallyStrip" data-state="idle">
+          <button id="goLiveBtn" class="tally-btn">
+            <span class="tally-dot"></span>
+            <span id="tallyLabel">GO LIVE</span>
+          </button>
+          <div class="meter-wrap">
+            <div class="meter-label">
+              <span>UPLOAD</span>
+              <span id="bitrateReadout">0 kb/s</span>
+            </div>
+            <div class="meter-track">
+              <div id="meterFill" class="meter-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card log-card">
+        <div class="card-label">Engineer's log</div>
+        <div id="logConsole" class="log-console"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <template id="destRowTemplate">
+    <div class="dest-row">
+      <span class="dest-dot"></span>
+      <select class="dest-platform">
+        <option value="custom">Custom RTMP</option>
+        <option value="twitch">Twitch</option>
+        <option value="youtube">YouTube</option>
+        <option value="kick">Kick</option>
+      </select>
+      <div class="dest-fields">
+        <input class="dest-url" placeholder="rtmp:// server url" />
+        <input class="dest-key" placeholder="stream key" type="password" />
+      </div>
+      <label class="dest-toggle">
+        <input type="checkbox" class="dest-enabled" checked />
+      </label>
+      <button class="dest-remove">✕</button>
+    </div>
+  </template>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

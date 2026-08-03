@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Goal Overlay</title>
+<link rel="stylesheet" href="goal.css" />
+</head>
+<body>
+  <div id="goal-widget" class="goal-widget hidden">
+    <div class="goal-label" id="goal-label">Follower Goal</div>
+    <div class="goal-track">
+      <div class="goal-fill" id="goal-fill"></div>
+    </div>
+    <div class="goal-numbers" id="goal-numbers">0 / 100</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="goal.js"></script>
+</body>
+</html>

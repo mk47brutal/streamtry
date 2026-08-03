@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">StreamDeck</span>
+    </div>
+    <div class="topbar-right">
+      <div id="live-pill" class="live-pill off">
+        <span class="live-dot"></span>
+        <span id="live-pill-text">Offline</span>
+      </div>
+      <button id="appearance-toggle" class="appearance-toggle" title="Toggle light/dark" type="button">☀</button>
+      <div id="account-bar" class="account-bar"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="main-grid">
+      <div class="main-stack">
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Stream Info</h2>
+            <p class="panel-sub">Set this before you go live &mdash; shown on your dashboard as a checklist (auto-pushing to YouTube/Kick isn't wired up yet).</p>
+          </div>
+          <div class="dest-field">
+            <label>Title</label>
+            <input type="text" id="stream-title" placeholder="e.g. Ranked grind → new PB attempt" />
+          </div>
+          <div class="dest-field" style="margin-top:10px;">
+            <label>Game</label>
+            <input type="text" id="stream-game" placeholder="e.g. Valorant" />
+          </div>
+          <div class="dest-field" style="margin-top:10px;">
+            <label>Description</label>
+            <textarea id="stream-description" rows="3" placeholder="Short description for the stream"></textarea>
+          </div>
+          <button id="save-stream-info" class="btn btn-primary" style="margin-top:14px;">Save Stream Info</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Destinations</h2>
+            <p class="panel-sub">Go live once in OBS, stream everywhere below.</p>
+          </div>
+
+          <div id="youtube-connect-row" class="youtube-connect-row"></div>
+          <div id="kick-connect-row" class="youtube-connect-row"></div>
+
+          <div id="destinations-grid" class="destinations-grid"></div>
+
+          <div class="obs-strip">
+            <div class="obs-field">
+              <span class="obs-label">OBS Server</span>
+              <code id="rtmp-server">rtmp://localhost:1935/live</code>
+            </div>
+            <div class="obs-field">
+              <span class="obs-label">Stream Key</span>
+              <code id="rtmp-key">stream</code>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Overlay URL</h2>
+            <p class="panel-sub">Add as a Browser Source in OBS &mdash; 1920&times;1080, transparent.</p>
+          </div>
+          <div class="url-row">
+            <input id="overlay-url" readonly />
+            <button id="copy-url" class="btn btn-ghost">Copy</button>
+            <button id="regen-url" class="btn btn-danger">Regenerate</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Goal Bar</h2>
+            <p class="panel-sub">A separate Browser Source showing progress toward a follower/sub goal.</p>
+          </div>
+          <div class="url-row">
+            <input id="goal-url" readonly />
+            <button id="copy-goal-url" class="btn btn-ghost">Copy</button>
+          </div>
+          <div class="setting-row" style="margin-top:14px;">
+            <label>Enabled</label>
+            <input type="checkbox" id="goal-enabled" />
+          </div>
+          <div class="setting-row">
+            <label>Type</label>
+            <select id="goal-type" style="flex:1; background:var(--bg-card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px;">
+              <option value="followers">Followers</option>
+              <option value="subs">Subs</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>Label</label>
+            <input type="text" id="goal-label-input" placeholder="e.g. Road to 100 Followers" />
+          </div>
+          <div class="setting-row">
+            <label>Current</label>
+            <input type="number" id="goal-current" value="0" />
+          </div>
+          <div class="setting-row">
+            <label>Target</label>
+            <input type="number" id="goal-target" value="100" />
+          </div>
+          <button id="save-goal" class="btn btn-primary" style="margin-top:14px;">Save Goal</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Test Alerts</h2>
+          </div>
+          <div class="test-buttons">
+            <button class="btn btn-chip" data-type="follow">Follow</button>
+            <button class="btn btn-chip" data-type="sub">Sub</button>
+            <button class="btn btn-chip" data-type="cheer">Cheer &middot; 100 bits</button>
+            <button class="btn btn-chip" data-type="donation">Donation &middot; $5</button>
+            <button class="btn btn-chip" data-type="raid">Raid &middot; 20 viewers</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Alert Settings</h2>
+          </div>
+          <div class="setting-row">
+            <label>Theme</label>
+            <select id="theme-select" style="flex:1; background:var(--bg-card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px;">
+              <option value="pulse">Pulse (scale + bounce icon)</option>
+              <option value="slide">Slide &amp; Glow (slides in, glowing border)</option>
+              <option value="confetti">Confetti Pop (spin + overshoot)</option>
+              <option value="neon">Neon Flicker (flickers on, cycling neon border)</option>
+              <option value="bounce">Bounce Drop (drops from above, elastic landing)</option>
+            </select>
+          </div>
+          <div id="settings-list"></div>
+          <button id="save-settings" class="btn btn-primary">Save Settings</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Live Activity</h2></div>
+          <ul id="event-feed" class="feed"></ul>
+        </section>
+
+      </div>
+
+      <aside class="chat-sidebar">
+        <section class="panel chat-panel">
+          <div class="panel-head"><h2>Live Chat</h2></div>
+          <ul id="chat-feed" class="feed chat-feed-tall"></ul>
+        </section>
+      </aside>
+
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

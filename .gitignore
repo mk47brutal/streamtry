@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Secrets - never commit your real .env
+.env
+
+# Local per-install data: user accounts (password hashes), saved stream
+# info, overlay tokens, RTMP stream keys, and OAuth access/refresh tokens
+# all live here. This is generated fresh on first run - never commit it.
+data.json
+
+# Desktop build output
+dist/
+out/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,330 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg-void: #10131A;
+  --panel: #171B24;
+  --panel-raised: #1F2430;
+  --hairline: #2A3040;
+  --text-primary: #EDEBE4;
+  --text-secondary: #7C8394;
+  --tally-live: #E4483F;
+  --tally-live-dim: #4A2320;
+  --tally-standby: #F0A63D;
+  --tally-connected: #33C481;
+  --signal: #4FD1C5;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Titlebar ---------- */
+.titlebar {
+  height: 44px;
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+.titlebar-drag { display: flex; align-items: baseline; gap: 10px; }
+.brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+.brand-accent { color: var(--signal); }
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Layout ---------- */
+.console {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: calc(100vh - 44px);
+}
+
+.rail {
+  background: var(--panel);
+  border-right: 1px solid var(--hairline);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.rail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.rail-head h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 600;
+}
+.rail-hint {
+  margin-top: auto;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.deck {
+  padding: 24px 28px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+/* ---------- Ingest card ---------- */
+.ingest-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
+}
+.field label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+.copyline {
+  display: flex;
+  gap: 6px;
+}
+.copyline input {
+  flex: 1;
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: var(--text-primary);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  min-width: 0;
+}
+.copyline input:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.btn-copy, .btn-ghost {
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.btn-copy:hover, .btn-ghost:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.btn-ghost.small { padding: 8px 10px; }
+
+/* ---------- Tally card (signature element) ---------- */
+.tally-strip {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 6px;
+}
+
+.tally-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tally-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tally-live-dim);
+  box-shadow: none;
+  transition: all 0.25s ease;
+}
+#tallyLabel {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+/* state: connecting */
+.tally-strip[data-state="connecting"] .tally-dot {
+  background: var(--tally-standby);
+  box-shadow: 0 0 10px 2px rgba(240, 166, 61, 0.5);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+/* state: live */
+.tally-strip[data-state="live"] .tally-btn {
+  border-color: var(--tally-live);
+  background: linear-gradient(180deg, rgba(228,72,63,0.14), rgba(228,72,63,0.04));
+}
+.tally-strip[data-state="live"] .tally-dot {
+  background: var(--tally-live);
+  box-shadow: 0 0 14px 3px rgba(228,72,63,0.6);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.tally-strip[data-state="live"] #tallyLabel::after {
+  content: " · ON AIR";
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.meter-wrap { flex: 1; min-width: 0; }
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.meter-track {
+  height: 8px;
+  background: var(--panel-raised);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+}
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--signal), var(--tally-connected));
+  transition: width 0.3s ease;
+}
+
+/* ---------- Log console ---------- */
+.log-card { flex: 1; display: flex; flex-direction: column; min-height: 140px; }
+.log-console {
+  flex: 1;
+  overflow-y: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.log-console .live-line { color: var(--tally-connected); }
+
+/* ---------- Destination rows ---------- */
+.dest-list { display: flex; flex-direction: column; gap: 10px; }
+.dest-row {
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 10px 1fr 18px;
+  grid-template-rows: auto auto;
+  gap: 8px 10px;
+  align-items: center;
+}
+.dest-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--tally-live-dim);
+  grid-row: 1 / span 2;
+  transition: all 0.2s ease;
+}
+body[data-state="live"] .dest-dot.enabled {
+  background: var(--tally-connected);
+  box-shadow: 0 0 8px 1px rgba(51,196,129,0.6);
+}
+.dest-platform {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0;
+}
+.dest-fields {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dest-fields input {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  padding: 7px 8px;
+  color: var(--text-primary);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  width: 100%;
+}
+.dest-toggle { grid-row: 1 / span 2; justify-self: end; align-self: start; }
+.dest-remove {
+  grid-row: 1; grid-column: 3;
+  background: none; border: none; color: var(--text-secondary);
+  cursor: pointer; font-size: 12px; justify-self: end;
+}
+.dest-remove:hover { color: var(--tally-live); }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tally-dot { animation: none !important; }
+}

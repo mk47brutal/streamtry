@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Log in — StreamTry</title>
+<link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">StreamTry</span>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-login" class="tab active">Log in</button>
+      <button id="tab-signup" class="tab">Sign up</button>
+    </div>
+
+    <form id="auth-form">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" autocomplete="current-password" required />
+      </div>
+      <p id="error-msg" class="error hidden"></p>
+      <button type="submit" id="submit-btn" class="btn-submit">Log in</button>
+    </form>
+
+    <p class="hint">Everything you save here (settings, keys, connected accounts) stays private to your own login.</p>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
