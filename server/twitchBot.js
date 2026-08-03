@@ -3,7 +3,8 @@
 //
 // Needs a .env file with:
 //   TWITCH_USERNAME=your_bot_account
-//   TWITCH_OAUTH_TOKEN=oauth:xxxxxxxx   (get one at https://twitchapps.com/tmi/)
+//   TWITCH_OAUTH_TOKEN=oauth:xxxxxxxx   (get one at https://twitchtokengenerator.com/,
+//     generate a "Bot Chat Token" - the old twitchapps.com/tmi generator was discontinued)
 //   TWITCH_CHANNEL=your_channel_name
 //
 // Note: Twitch "follow" events are NOT available over chat (tmi.js) - Twitch

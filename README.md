@@ -133,9 +133,18 @@ This app's *working* Twitch integration today is a classic IRC chat bot
 (via `tmi.js`), not a full OAuth app — simpler to set up, and all it
 needs is a token:
 
-1. Go to [twitchapps.com/tmi](https://twitchapps.com/tmi/) and log in
-   with the Twitch account you want the bot to post as (this can be your
-   own account, or a separate bot account).
+1. The old `twitchapps.com/tmi` generator has been **discontinued** by its
+   author (as of 2024/2025). Use
+   [twitchtokengenerator.com](https://twitchtokengenerator.com/) instead —
+   log in with the Twitch account you want the bot to post as (this can
+   be your own account, or a separate bot account), and generate a
+   **Bot Chat Token** (not a "Custom Scope Token").
+   Note this is a third-party site outside this project's control —
+   the same trust trade-off the old tool had. For a setup with no
+   external dependency, register your own app at
+   [dev.twitch.tv/console](https://dev.twitch.tv/console) instead and
+   finish wiring `server/twitchAuth.js` (currently scaffolded but not
+   connected to any route).
 2. Copy the token it gives you (starts with `oauth:`) into your `.env`:
    ```
    TWITCH_USERNAME=your_bot_account_name
