@@ -1,0 +1,14 @@
+[package]
+name = "streamtry"
+version = "0.1.0"
+description = "StreamTry desktop streaming studio"
+authors = ["StreamTry"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
