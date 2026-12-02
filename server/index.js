@@ -16,15 +16,17 @@ auth.ensureDefaults();
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server);
 
 app.use(express.json({ limit: '6mb' })); // headroom for base64 thumbnail uploads
-app.use(session({
+const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'streamtry-dev-secret-change-me',
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, maxAge: 30 * 24 * 60 * 60 * 1000 }, // 30 days
-}));
+});
+app.use(sessionMiddleware);
+io.use((socket, next) => sessionMiddleware(socket.request, {}, next));
 
 // Login/signup page - unauthenticated
 app.use('/login', express.static(path.join(__dirname, '..', 'public', 'login')));
@@ -32,10 +34,10 @@ app.use('/login', express.static(path.join(__dirname, '..', 'public', 'login')))
 // Dashboard - HTML page itself requires a session; static assets under it
 // (css/js) are needed to even render the login redirect page cleanly, so
 // only gate the page load below, not the whole static mount.
-app.use('/dashboard', express.static(path.join(__dirname, '..', 'public', 'dashboard')));
 app.get('/dashboard', auth.requirePageAuth, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'dashboard', 'index.html'));
 });
+app.use('/dashboard', auth.requirePageAuth, express.static(path.join(__dirname, '..', 'public', 'dashboard')));
 
 app.use('/overlay', express.static(path.join(__dirname, '..', 'public', 'overlay')));
 
@@ -423,12 +425,11 @@ function fireAlert(username, { type, user, amount, message }) {
 // ---------- Socket.io rooms ----------
 io.on('connection', (socket) => {
   socket.on('join-overlay', (token) => {
-    socket.join(`overlay:${token}`);
+    if (typeof token === 'string' && auth.findUserByOverlayToken(token)) socket.join(`overlay:${token}`);
   });
-  // Dashboard clients announce which account they're logged in as, once
-  // they know it (right after /api/auth/me resolves) - so alerts and
-  // updates only reach that account's own dashboard tab.
-  socket.on('join-dashboard', (username) => {
+  // Bind dashboard rooms to the authenticated Express session, never a client-supplied username.
+  socket.on('join-dashboard', () => {
+    const username = socket.request.session?.username;
     if (username) socket.join(`dashboard:${username}`);
   });
 });
