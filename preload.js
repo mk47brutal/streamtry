@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld('streamtryObs', {
   disconnect: () => ipcRenderer.invoke('obs:disconnect'),
   request: (type, data) => ipcRenderer.invoke('obs:request', type, data),
   getState: () => ipcRenderer.invoke('obs:get-state'),
+  getSaved: () => ipcRenderer.invoke('obs:get-saved'),
+  forgetSaved: () => ipcRenderer.invoke('obs:forget-saved'),
   onState: callback => {
     if (typeof callback !== 'function') return () => {};
     const listener = (_event, state) => callback(state);
