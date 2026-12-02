@@ -17,3 +17,8 @@ out/
 .DS_Store
 Thumbs.db
 *.log
+
+# Tauri / React workspace
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
