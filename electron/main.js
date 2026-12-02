@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 let obsSocket = null, requestCounter = 0;
 const pending = new Map();
 let obsState = { connected:false, connecting:false, host:'127.0.0.1', port:4455, version:null, scenes:[], currentScene:null, inputs:[], stats:null, stream:{active:false}, recording:{active:false,paused:false}, studioMode:false, error:null };
-const allowedRequests = new Set(['GetSceneList','GetInputList','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled','SetCurrentProgramScene','StartStream','StopStream','StartRecord','StopRecord','PauseRecord','ResumeRecord','ToggleStudioMode','SetInputMute']);
+const allowedRequests = new Set(['GetSceneList','GetInputList','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled','SetCurrentProgramScene','StartStream','StopStream','StartRecord','StopRecord','PauseRecord','ResumeRecord','SetStudioModeEnabled','SetInputMute']);
 function publishState(patch) { obsState={...obsState,...patch}; BrowserWindow.getAllWindows().forEach(w=>{if(!w.isDestroyed())w.webContents.send('obs:state',obsState);}); }
 function rejectPending(message) { pending.forEach(p=>p.reject(new Error(message))); pending.clear(); }
 function disconnectObs(reason=null) {
@@ -48,7 +48,7 @@ function connectObs(config={}) {
       let msg;try{msg=JSON.parse(raw.toString());}catch{return;}
       if(msg.op===0) {
         const authentication=msg.d.authentication;
-        ws.send(JSON.stringify({op:1,d:{rpcVersion:1,...(authentication?{authentication:authHash(password,authentication.salt,authentication.challenge)}:{})}}));
+        ws.send(JSON.stringify({op:1,d:{rpcVersion:1,eventSubscriptions:77,...(authentication?{authentication:authHash(password,authentication.salt,authentication.challenge)}:{})}}));
       } else if(msg.op===2) {
         identified=true;clearTimeout(timer);publishState({connected:true,connecting:false,version:msg.d.obsWebSocketVersion||null,error:null});
         if(!settled){settled=true;resolve(obsState);} refreshObs().catch(e=>publishState({error:e.message}));
@@ -65,7 +65,7 @@ function connectObs(config={}) {
       }
     });
     ws.on('error',e=>{clearTimeout(timer);const msg=e.message.includes('ECONNREFUSED')?'Cannot reach OBS. Enable WebSocket Server in OBS → Tools → WebSocket Server Settings.':e.message;publishState({connected:false,connecting:false,error:msg});if(!settled){settled=true;reject(new Error(msg));}});
-    ws.on('close',()=>{clearTimeout(timer);if(obsSocket===ws){obsSocket=null;rejectPending('OBS disconnected.');publishState({connected:false,connecting:false,error:'OBS disconnected.'});}});
+    ws.on('close',()=>{clearTimeout(timer);if(obsSocket===ws){obsSocket=null;rejectPending('OBS disconnected.');publishState({connected:false,connecting:false,error:'OBS disconnected.'});}if(!settled){settled=true;reject(new Error('OBS closed the connection before completing its handshake. Check the WebSocket password.'));}});
   });
 }
 ipcMain.handle('obs:connect',async(_e,config)=>{
