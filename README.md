@@ -51,8 +51,11 @@ RTMP URL + stream key per destination) all work with zero setup. The
 sections below are only needed to unlock the "auto-connect" conveniences.
 
 ### OBS setup
-- Server: `rtmp://localhost:1935/live`
-- Stream Key: `stream`
+- Stream server: `rtmp://localhost:1935/live`
+- Stream key: `stream`
+- In OBS, enable **Tools → WebSocket Server Settings** (OBS 28+ includes obs-websocket). Default WebSocket port: `4455`.
+- Open the StreamTry desktop app and use **OBS Studio Control** to connect. It supports scene switching, stream/record controls, Studio Mode, audio mute toggles, and OBS performance statistics.
+- **Remember connection securely** stores the OBS password encrypted with Electron's OS-backed `safeStorage`. Browser-only dashboard sessions cannot control OBS; they continue to use the existing RTMP workflow.
 
 ---
 
