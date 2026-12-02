@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity, AudioLines, Bell, ChevronDown, CircleHelp, Command, Gauge,
-  Globe2, LayoutDashboard, LifeBuoy, Link2, MonitorPlay, Radio,
+  Activity, AudioLines, Bell, ChevronDown, CircleHelp, Gauge,
+  Globe2, Layers, LayoutDashboard, Link2, MonitorPlay, Radio,
   Settings2, ShieldCheck, Sparkles, Video, Waves, Zap,
 } from "lucide-react";
 
@@ -12,14 +12,10 @@ const navigation: { label: Section; icon: typeof LayoutDashboard; hint: string }
   { label: "Overview", icon: LayoutDashboard, hint: "Your streaming command center" },
   { label: "Studio", icon: MonitorPlay, hint: "OBS and production controls" },
   { label: "Destinations", icon: Radio, hint: "Manage every platform in one place" },
-  { label: "Overlays", icon: LayersIcon, hint: "Alerts and on-stream widgets" },
+  { label: "Overlays", icon: Layers, hint: "Alerts and on-stream widgets" },
   { label: "Analytics", icon: Activity, hint: "Performance and stream history" },
   { label: "Settings", icon: Settings2, hint: "Application preferences" },
 ];
-
-function LayersIcon(props: React.ComponentProps<typeof LayoutDashboard>) {
-  return <Waves {...props} />;
-}
 
 function App() {
   const [section, setSection] = useState<Section>("Overview");
