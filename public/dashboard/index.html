@@ -28,6 +28,24 @@
     <div class="main-grid">
       <div class="main-stack">
 
+        <section class="panel obs-control-panel">
+          <div class="panel-head"><div><h2>OBS Studio Control</h2><p class="panel-sub">Native OBS WebSocket controls. Your existing OBS → StreamTry → platforms relay remains unchanged.</p></div><span id="obs-connection-badge" class="obs-connection-badge off">Not connected</span></div>
+          <div class="obs-connect-grid">
+            <div class="dest-field"><label>OBS Host</label><input id="obs-host" value="127.0.0.1" /></div>
+            <div class="dest-field"><label>WebSocket Port</label><input id="obs-port" type="number" value="4455" min="1" max="65535" /></div>
+            <div class="dest-field"><label>WebSocket Password</label><input id="obs-password" type="password" placeholder="OBS WebSocket password" autocomplete="new-password" /></div>
+            <button id="obs-connect" class="btn btn-primary">Connect OBS</button><button id="obs-disconnect" class="btn btn-ghost" disabled>Disconnect</button>
+          </div>
+          <p id="obs-message" class="obs-message">Enable WebSocket Server in OBS → Tools → WebSocket Server Settings. Default port: 4455.</p>
+          <div class="obs-controls-grid">
+            <div class="obs-control-card"><label>Program Scene</label><select id="obs-scene-select" disabled><option>Connect to OBS first</option></select></div>
+            <div class="obs-control-card"><label>Studio Mode</label><button id="obs-studio-toggle" class="btn btn-chip" disabled>Enable Studio Mode</button></div>
+            <div class="obs-control-card"><label>Streaming</label><div class="obs-action-row"><button id="obs-stream-start" class="btn btn-primary" disabled>Start Stream</button><button id="obs-stream-stop" class="btn btn-danger" disabled>Stop Stream</button></div></div>
+            <div class="obs-control-card"><label>Recording</label><div class="obs-action-row"><button id="obs-record-start" class="btn btn-primary" disabled>Start Recording</button><button id="obs-record-stop" class="btn btn-danger" disabled>Stop Recording</button></div></div>
+          </div>
+          <div class="obs-lower-grid"><div class="obs-control-card"><label>Audio Mixer</label><div id="obs-audio-inputs" class="obs-audio-inputs"><span class="obs-muted-copy">Connect to load audio inputs.</span></div></div><div class="obs-control-card"><label>Performance</label><div id="obs-stats" class="obs-stats"><span class="obs-muted-copy">OBS statistics appear here when connected.</span></div></div></div>
+        </section>
+
         <section class="panel">
           <div class="panel-head">
             <h2>Stream Info</h2>
@@ -168,5 +186,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="dashboard.js"></script>
+  <script src="obs.js"></script>
 </body>
 </html>
