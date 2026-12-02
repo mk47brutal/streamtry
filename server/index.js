@@ -26,7 +26,7 @@ const sessionMiddleware = session({
   cookie: { httpOnly: true, maxAge: 30 * 24 * 60 * 60 * 1000 }, // 30 days
 });
 app.use(sessionMiddleware);
-io.use((socket, next) => sessionMiddleware(socket.request, {}, next));
+io.engine.use(sessionMiddleware);
 
 // Login/signup page - unauthenticated
 app.use('/login', express.static(path.join(__dirname, '..', 'public', 'login')));
