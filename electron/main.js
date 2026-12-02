@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 let obsSocket = null, requestCounter = 0;
 const pending = new Map();
 let obsState = { connected:false, connecting:false, host:'127.0.0.1', port:4455, version:null, scenes:[], currentScene:null, inputs:[], stats:null, stream:{active:false}, recording:{active:false,paused:false}, studioMode:false, error:null };
-const allowedRequests = new Set(['GetSceneList','GetInputList','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled','SetCurrentProgramScene','StartStream','StopStream','StartRecord','StopRecord','PauseRecord','ResumeRecord','SetStudioModeEnabled','SetInputMute']);
+const allowedRequests = new Set(['GetSceneList','GetInputList','GetInputMute','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled','SetCurrentProgramScene','StartStream','StopStream','StartRecord','StopRecord','PauseRecord','ResumeRecord','SetStudioModeEnabled','SetInputMute']);
 function publishState(patch) { obsState={...obsState,...patch}; BrowserWindow.getAllWindows().forEach(w=>{if(!w.isDestroyed())w.webContents.send('obs:state',obsState);}); }
 function rejectPending(message) { pending.forEach(p=>p.reject(new Error(message))); pending.clear(); }
 function disconnectObs(reason=null) {
@@ -30,8 +30,9 @@ function requestObs(type,data={}) {
   });
 }
 async function refreshObs() {
-  const [scenes,inputs,stream,recording,stats,studio]=await Promise.all(['GetSceneList','GetInputList','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled'].map(type=>requestObs(type)));
-  publishState({scenes:scenes.scenes||[],currentScene:scenes.currentProgramSceneName||null,inputs:inputs.inputs||[],stream:{...stream,active:!!stream.outputActive},recording:{...recording,active:!!recording.outputActive,paused:!!recording.outputPaused},stats,studioMode:!!studio.studioModeEnabled,error:null});
+  const [scenes,inputResult,stream,recording,stats,studio]=await Promise.all(['GetSceneList','GetInputList','GetStreamStatus','GetRecordStatus','GetStats','GetStudioModeEnabled'].map(type=>requestObs(type)));
+  const inputs=await Promise.all((inputResult.inputs||[]).map(async input=>{try{const mute=await requestObs('GetInputMute',{inputName:input.inputName});return {...input,inputMuted:!!mute.inputMuted};}catch{return input;}}));
+  publishState({scenes:scenes.scenes||[],currentScene:scenes.currentProgramSceneName||null,inputs,stream:{...stream,active:!!stream.outputActive},recording:{...recording,active:!!recording.outputActive,paused:!!recording.outputPaused},stats,studioMode:!!studio.studioModeEnabled,error:null});
   return obsState;
 }
 function connectObs(config={}) {
@@ -71,11 +72,13 @@ function connectObs(config={}) {
 ipcMain.handle('obs:connect',async(_e,config)=>{
   try {
     const state=await connectObs(config);
+    let saved=false;
     if(config?.remember && safeStorage.isEncryptionAvailable()) {
       const file=path.join(app.getPath('userData'),'obs-connection.bin');
       fs.writeFileSync(file,safeStorage.encryptString(JSON.stringify({host:state.host,port:state.port,password:config.password||''})));
+      saved=true;
     }
-    return {ok:true,state};
+    return {ok:true,state,saved};
   } catch(e) {return {ok:false,error:e.message};}
 });
 ipcMain.handle('obs:disconnect',()=>{disconnectObs();return {ok:true};});
