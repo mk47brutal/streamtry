@@ -82,6 +82,7 @@ ipcMain.handle('obs:connect',async(_e,config)=>{
   } catch(e) {return {ok:false,error:e.message};}
 });
 ipcMain.handle('obs:disconnect',()=>{disconnectObs();return {ok:true};});
+ipcMain.handle('obs:refresh',async()=>{try{return {ok:true,state:await refreshObs()};}catch(e){return {ok:false,error:e.message};}});
 ipcMain.handle('obs:get-state',()=>obsState);
 ipcMain.handle('obs:get-saved',()=>{
   try { const file=path.join(app.getPath('userData'),'obs-connection.bin'); if(!fs.existsSync(file)||!safeStorage.isEncryptionAvailable())return {ok:false}; return {ok:true,config:JSON.parse(safeStorage.decryptString(fs.readFileSync(file)))}; }
