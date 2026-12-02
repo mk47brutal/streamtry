@@ -50,6 +50,36 @@ overlay, test alerts, and manual multistream relay (paste in your own
 RTMP URL + stream key per destination) all work with zero setup. The
 sections below are only needed to unlock the "auto-connect" conveniences.
 
+## Modern desktop workspace (Tauri 2 migration — in progress)
+
+A new desktop workspace is being developed alongside the current Electron app in `desktop/`:
+
+- Tauri 2 native shell
+- React + TypeScript + Vite
+- Tailwind CSS 4, Lucide icons, and Framer Motion
+
+The migration is staged. The existing Express API, FFmpeg relay, OAuth integrations, Twitch bot, overlays, and Electron app remain the current working implementation while the new desktop UI is brought up to feature parity. The Tauri preview currently provides the new interface shell; it is **not yet connected** to the existing streaming services or OBS.
+
+### Run the Tauri UI preview
+
+Install Node.js 20.19+ (or current LTS), Rust stable, and the [Tauri v2 platform prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```powershell
+cd desktop
+npm install
+npm run tauri dev
+```
+
+Build the frontend bundle:
+
+```powershell
+npm run build
+```
+
+Do not remove the Electron app or rely on the Tauri preview for live streaming until the backend, OBS, OAuth, overlays, and multistream regression tests have passed.
+
+---
+
 ### OBS setup
 - Stream server: `rtmp://localhost:1935/live`
 - Stream key: `stream`
