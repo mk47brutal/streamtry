@@ -31,9 +31,7 @@ io.engine.use(sessionMiddleware);
 // Login/signup page - unauthenticated
 app.use('/login', express.static(path.join(__dirname, '..', 'public', 'login')));
 
-// Dashboard - HTML page itself requires a session; static assets under it
-// (css/js) are needed to even render the login redirect page cleanly, so
-// only gate the page load below, not the whole static mount.
+// Dashboard HTML and its assets are session-protected.
 app.get('/dashboard', auth.requirePageAuth, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'dashboard', 'index.html'));
 });
