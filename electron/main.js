@@ -80,6 +80,14 @@ ipcMain.handle('obs:connect',async(_e,config)=>{
 });
 ipcMain.handle('obs:disconnect',()=>{disconnectObs();return {ok:true};});
 ipcMain.handle('obs:get-state',()=>obsState);
+ipcMain.handle('obs:get-saved',()=>{
+  try { const file=path.join(app.getPath('userData'),'obs-connection.bin'); if(!fs.existsSync(file)||!safeStorage.isEncryptionAvailable())return {ok:false}; return {ok:true,config:JSON.parse(safeStorage.decryptString(fs.readFileSync(file)))}; }
+  catch(e) { return {ok:false,error:'Saved OBS connection could not be read.'}; }
+});
+ipcMain.handle('obs:forget-saved',()=>{
+  try { const file=path.join(app.getPath('userData'),'obs-connection.bin'); if(fs.existsSync(file))fs.unlinkSync(file); return {ok:true}; }
+  catch(e) { return {ok:false,error:'Could not remove saved OBS connection.'}; }
+});
 ipcMain.handle('obs:request',async(_e,type,data)=>{
   if(!allowedRequests.has(type))return {ok:false,error:'OBS command is not permitted.'};
   try{return {ok:true,data:await requestObs(type,data||{})};}catch(e){return {ok:false,error:e.message};}
