@@ -24,7 +24,7 @@ export class ObsClient {
    const fail=(message:string)=>{window.clearTimeout(timeout);if(!settled){settled=true;reject(new Error(message));}this.publish({connected:false,connecting:false,error:message});};
    socket.onmessage=async event=>{
     let msg:any;try{msg=JSON.parse(String(event.data));}catch{return;}
-    if(msg.op===0){try{const auth=msg.d?.authentication;const authentication=auth?await hash(await hash(password+auth.salt)+auth.challenge):undefined;socket.send(JSON.stringify({op:1,d:{rpcVersion:1,eventSubscriptions:77,...(authentication?{authentication}:{})}}));}catch{fail("Could not complete OBS WebSocket authentication.");}return;}
+    if(msg.op===0){try{const auth=msg.d?.authentication;const authentication=auth?await hash(await hash(password+auth.salt)+auth.challenge):undefined;socket.send(JSON.stringify({op:1,d:{rpcVersion:1,eventSubscriptions:93,...(authentication?{authentication}:{})}}));}catch{fail("Could not complete OBS WebSocket authentication.");}return;}
     if(msg.op===2){window.clearTimeout(timeout);this.publish({connected:true,connecting:false,version:msg.d?.obsWebSocketVersion??null,error:null});if(!settled){settled=true;resolve();}void this.refresh().catch(error=>this.publish({error:error.message}));return;}
     if(msg.op===7){const id=msg.d?.requestId as string;const item=this.pending.get(id);if(!item)return;this.pending.delete(id);window.clearTimeout(item.timer);if(msg.d?.requestStatus?.result)item.resolve(msg.d.responseData??{});else item.reject(new Error(msg.d?.requestStatus?.comment||"OBS rejected the request."));return;}
     if(msg.op===5)this.handleEvent(msg.d?.eventType,msg.d?.eventData??{});
