@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StudioWorkspace from "./components/StudioWorkspace";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AudioLines, Bell, ChevronDown, CircleHelp, Gauge,
@@ -87,7 +88,7 @@ function App() {
                   <div className="surface-head"><div><div className="eyebrow">PRODUCTION</div><h2>Studio control</h2><p>Connect OBS and manage your production from here.</p></div><span className="surface-icon"><MonitorPlay size={19} /></span></div>
                   <div className="obs-preview">
                     <div className="preview-top"><span><i className="preview-dot" /> OBS CONNECTION</span><span>LOCAL / WEBSOCKET</span></div>
-                    <div className="preview-center"><div className="obs-mark"><Waves size={26} /></div><strong>OBS is waiting</strong><span>Connect your local OBS Studio instance to unlock production controls.</span><button className="button button-primary" onClick={() => { setSection("Studio"); showNotice("OBS WebSocket migration is next. Your current Electron OBS integration is preserved in the previous branch."); }}>Connect OBS <Link2 size={14} /></button></div>
+                    <div className="preview-center"><div className="obs-mark"><Waves size={26} /></div><strong>OBS is waiting</strong><span>Connect your local OBS Studio instance to unlock production controls.</span><button className="button button-primary" onClick={() => { setSection("Studio"); }}>Connect OBS <Link2 size={14} /></button></div>
                     <div className="preview-footer"><span><span className="tiny-dot" /> Local connection</span><span>PORT 4455</span></div>
                   </div>
                   <div className="surface-foot"><span><ShieldCheck size={14} /> Your stream keys stay on your device.</span><button onClick={() => setSection("Studio")}>Open controls <span>↗</span></button></div>
@@ -110,6 +111,8 @@ function App() {
                 <section className="surface compact-surface"><div className="compact-icon"><Activity size={18} /></div><div><div className="eyebrow">PERFORMANCE</div><h3>Stream health</h3><p>Live bitrate and dropped-frame telemetry will appear here.</p></div><button onClick={() => setSection("Analytics")}>View <span>↗</span></button></section>
               </div>
             </>
+          ) : section === "Studio" ? (
+            <StudioWorkspace />
           ) : (
             <section className="surface section-placeholder"><div className="placeholder-orb"><current.icon size={28} /></div><div className="eyebrow">MIGRATION IN PROGRESS</div><h2>{section} workspace</h2><p>{section === "Studio" ? "OBS connection, scenes, stream controls and audio mixer are being moved into the Tauri native layer." : section === "Destinations" ? "YouTube, Twitch, Kick OAuth, stream keys and the FFmpeg relay will be connected to this workspace without replacing the existing services." : section === "Overlays" ? "Your existing alerts and browser overlays will be brought into the new interface." : section === "Analytics" ? "Live performance, stream sessions and platform health will be wired to real service data." : "Desktop preferences, account security and integrations will be connected here."}</p><div className="placeholder-progress"><span /><span /><span /><span /></div><button className="button button-outline" onClick={() => setSection("Overview")}>Back to overview</button></section>
           )}
